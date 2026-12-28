@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), ...(claude ? [viteSingleFile()] : [installable])],
     resolve: { alias: { '#backend': fileURLToPath(new URL(`./src/backend/${claude ? 'claude' : 'supabase'}.tsx`, import.meta.url)) } },
+    // the PDF code holds characters that an artifact upload refuses unless they are escaped
+    esbuild: claude ? { charset: 'ascii' } : {},
     build: { outDir: claude ? 'dist-claude' : 'dist', copyPublicDir: !claude },
   };
 });

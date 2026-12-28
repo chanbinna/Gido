@@ -21,6 +21,10 @@ Vite + React + TypeScript + Supabase + Capacitor
 - `src/lib/stats.ts` 기간별 합계와 평균
 - `src/components/` 화면
 
+## PDF
+
+설정의 'PDF로 내보내기'에서 만듭니다. `src/lib/letter.ts`가 Letter 용지에 배치하고, 미리보기와 `src/lib/pdf.ts`가 같은 배치를 그립니다. 글꼴은 `public/fonts`의 Pretendard(OFL 라이선스)입니다.
+
 ## 폰에 설치하기
 
 배포한 사이트를 안드로이드 크롬으로 열고 설정에서 '앱으로 설치'를 누릅니다. 아이폰은 Safari의 공유 메뉴에서 '홈 화면에 추가'를 누릅니다.

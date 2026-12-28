@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { bioAvailable, bioEnable, bioForget, bioOn, bioUnlock, isApp } from '../lib/biometric';
 import { install, iosHint, useInstall } from '../lib/install';
+import { musicName } from '../lib/music';
 import { checkPin, makePin } from '../lib/pin';
 import type { Store } from '../useStore';
 import { Icon, Sheet } from './ui';
@@ -53,7 +54,7 @@ export function PinSheet({ store, close }: { store: Store; close: () => void }) 
   </Sheet>;
 }
 
-export function SettingsSheet({ store, close, change, lock }: { store: Store; close: () => void; change: () => void; lock: () => void }) {
+export function SettingsSheet({ store, close, change, music, pdf, lock }: { store: Store; close: () => void; pdf: () => void; music: () => void; change: () => void; lock: () => void }) {
   const installable = useInstall();
   const [can, setCan] = useState(false), [bio, setBio] = useState(bioOn), [note, setNote] = useState('');
   useEffect(() => { bioAvailable().then(setCan); }, []);
@@ -63,6 +64,8 @@ export function SettingsSheet({ store, close, change, lock }: { store: Store; cl
     const ok = await bioEnable(); setBio(ok); if (!ok) setNote('켜지 못했어요. 폰에 지문이나 얼굴이 등록되어 있는지 확인해주세요.');
   };
   return <Sheet title="설정" close={close}><div className="grp">
+    <button className="ln" onClick={music}>기도 음악<span className="v">{store.music ? musicName(store.music.url) : '없음'}</span></button>
+    <button className="ln" onClick={pdf}>PDF로 내보내기</button>
     <button className="ln" onClick={change}>PIN 바꾸기<span className="v">{store.pin ? '' : '지금은 0000'}</span></button>
     {(can || bio) && <label className="ln">지문이나 얼굴로 열기<input id="bio" className="sw" type="checkbox" role="switch" checked={bio} onChange={e => turn(e.target.checked)} /></label>}
     {installable && <button id="install" className="ln" onClick={install}>앱으로 설치</button>}

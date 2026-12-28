@@ -127,3 +127,15 @@ dialog.note{width:100vw;height:100dvh;max-height:none;border-radius:0;margin:0;b
 .note{--side:max(0px,(100% - 760px)/2)}.nt,.nh{margin-inline:var(--side)}.note textarea{padding-inline:calc(var(--side) + 6px)}
 @media(min-width:861px){.nh{padding-top:26px}.nh h1{font-size:38px}.note textarea{font-size:19px}}
 .nt{padding-inline:6px}@media(max-width:791px){.nt{margin-inline:-16px;padding-inline:22px}}
+.tt{display:flex;justify-content:space-between}a.pill{color:inherit;text-decoration:none;min-height:44px}
+
+/* ---------- PDF export ---------- */
+dialog.export{width:100vw;height:100dvh;max-height:none;border-radius:0;margin:0;background:var(--bg)}
+.export .sh{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.ex{max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;align-items:start}
+.export .opts{position:sticky;top:0}.export .wrap .chip{background:var(--card)}.export .wrap .chip[aria-pressed=true]{background:var(--ink)}.export .grp{background:var(--card)}
+.go2{display:flex;gap:10px}.go2 .big{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}.go2 .alt{background:var(--card);color:var(--ink)}
+.pgs{display:grid;gap:18px;padding-bottom:24px}
+.pg{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px light-dark(#0000001a,#ffffff26),0 8px 28px #0000001f}
+.pg text{font-family:GidoLetter,sans-serif;font-kerning:none;font-feature-settings:'liga' 0,'calt' 0;letter-spacing:0;white-space:pre}
+@media(max-width:860px){.ex{grid-template-columns:minmax(0,1fr);gap:16px;max-width:560px}.export .opts{position:static}}

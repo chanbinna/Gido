@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PinSheet, SettingsSheet } from './components/Pin';
+import { ExportScreen } from './components/ExportScreen';
+import { MusicSheet } from './components/MusicSheet';
 import { NoteEditor, unsaved, type NoteRef } from './components/NoteEditor';
 import { NotesView } from './components/NotesView';
 import { SessionSheet, TopicSheet, formSec, type SessionForm, type TopicForm } from './components/sheets';
@@ -8,15 +10,16 @@ import { TimerScreen } from './components/TimerScreen';
 import { Elapsed, Icon, elapsed } from './components/ui';
 import { hot } from './hot';
 import { COLOR_IDS } from './lib/colors';
+import { playAtStart } from './lib/music';
 import { mem } from './lib/mem';
 import { dur, iso, today } from './lib/dates';
 import type { Session, Timer } from './types';
 import { body, newId, type Store } from './useStore';
 
-export type SheetState = ({ kind: 'note'; back?: boolean } & NoteRef) | TopicForm | SessionForm | { kind: 'timer' | 'settings' | 'pin' };
+export type SheetState = ({ kind: 'note'; back?: boolean } & NoteRef) | TopicForm | SessionForm | { kind: 'timer' | 'settings' | 'pin' | 'music' | 'export' };
 
 export function App({ store, lock }: { store: Store; lock: () => void }) {
-  const { backend, topics, notes, sessions, timer, save, toast, setToast } = store, boot = hot.state;
+  const { backend, topics, notes, sessions, timer, music, save, toast, setToast } = store, boot = hot.state;
   const [page, setPage] = useState(boot.page ?? 'pray'), [tab, setTab] = useState(boot.tab ?? ''), [view, setView] = useState(boot.view ?? 'day');
   const [sel, setSel] = useState<string | null>(boot.sel ?? null); // null = today
   const [sheet, setSheet] = useState<SheetState | null>(boot.sheet ?? null), [now, setNow] = useState(today());
@@ -56,7 +59,10 @@ export function App({ store, lock }: { store: Store; lock: () => void }) {
   const busy = useRef(false);
   const once = async (job: () => Promise<unknown>) => { if (busy.current) return; busy.current = true; try { await job(); } finally { busy.current = false; } };
   const putTimer = (t: Timer) => save(() => backend.set('settings', 'timer', t));
-  const start = () => once(async () => { const t = Date.now(); if (timer || await putTimer({ start: t, since: t, acc: 0, topic: page === 'pray' ? active : '' })) setSheet({ kind: 'timer' }); });
+  const start = () => once(async () => { const t = Date.now();
+    if (timer) return setSheet({ kind: 'timer' });
+    if (await putTimer({ start: t, since: t, acc: 0, topic: page === 'pray' ? active : '' })) { setSheet({ kind: 'timer' }); playAtStart(music); }
+  });
   const toggle = () => once(async () => { if (timer) await putTimer(timer.since ? { ...timer, acc: elapsed(timer), since: 0 } : { ...timer, since: Date.now() }); });
   const finish = () => once(async () => {
     if (!timer) return;
@@ -91,8 +97,10 @@ export function App({ store, lock }: { store: Store; lock: () => void }) {
     {sheet?.kind === 'note' && <NoteEditor store={store} at={sheet} go={r => openNote(r, sheet.back)} close={() => setSheet(sheet.back && timer ? { kind: 'timer' } : null)} />}
     {sheet?.kind === 'topic' && <TopicSheet s={sheet} set={setSheet} topics={topics} save={() => saveTopic(sheet)} remove={() => removeTopic(sheet.id)} move={n => move(sheet.id!, n)} close={close} />}
     {sheet?.kind === 'session' && <SessionSheet s={sheet} set={setSheet} topics={topics} save={() => saveSession(sheet)} remove={() => removeSession(sheet.id)} close={close} />}
-    {sheet?.kind === 'timer' && timer && <TimerScreen timer={timer} now={now} topics={topics} notes={notes} open={r => openNote(r, true)} close={close} change={o => putTimer({ ...timer, ...o })} toggle={toggle} finish={finish} />}
-    {sheet?.kind === 'settings' && <SettingsSheet store={store} close={close} change={() => setSheet({ kind: 'pin' })} lock={() => { close(); hot.state.sheet = null; lock(); }} />}
+    {sheet?.kind === 'timer' && timer && <TimerScreen timer={timer} music={music} now={now} topics={topics} notes={notes} open={r => openNote(r, true)} close={close} change={o => putTimer({ ...timer, ...o })} toggle={toggle} finish={finish} />}
+    {sheet?.kind === 'settings' && <SettingsSheet store={store} close={close} change={() => setSheet({ kind: 'pin' })} music={() => setSheet({ kind: 'music' })} pdf={() => setSheet({ kind: 'export' })} lock={() => { close(); hot.state.sheet = null; lock(); }} />}
+    {sheet?.kind === 'music' && <MusicSheet store={store} close={close} />}
+    {sheet?.kind === 'export' && <ExportScreen store={store} now={now} close={close} />}
     {sheet?.kind === 'pin' && <PinSheet store={store} close={close} />}
   </div>;
 }

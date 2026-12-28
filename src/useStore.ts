@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { musicLink } from './lib/music';
 import { COLORS, COLOR_IDS } from './lib/colors';
-import type { Backend, Kind, Note, Pin, Row, Session, Timer, Topic } from './types';
+import type { Backend, Kind, Music, Note, Pin, Row, Session, Timer, Topic } from './types';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -30,7 +31,8 @@ export function useStore(backend: Backend) {
   const topics = useMemo<Topic[]>(() => raw.topics.map(t => ({ id: t.id, name: str(t.name), color: COLORS[str(t.color)] ? str(t.color) : COLOR_IDS[0], order: num(t.order) })).sort((a, b) => a.order - b.order), [raw.topics]);
   const notes = useMemo<Note[]>(() => raw.prayers.filter(isDate).map(p => ({ id: p.id, topic: str(p.topic), text: str(p.text), date: str(p.date), at: num(p.at) })), [raw.prayers]);
   const sessions = useMemo<Session[]>(() => raw.sessions.filter(s => isDate(s) && num(s.sec) > 0).map(s => ({ id: s.id, topic: str(s.topic), date: str(s.date), start: num(s.start), sec: num(s.sec) })).sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start), [raw.sessions]);
-  const t = raw.settings.find(s => s.id === 'timer'), p = raw.settings.find(s => s.id === 'pin');
+  const t = raw.settings.find(s => s.id === 'timer'), p = raw.settings.find(s => s.id === 'pin'), m = raw.settings.find(s => s.id === 'music');
+  const music = useMemo<Music | null>(() => { const url = musicLink(str(m?.url)); return url ? { url, auto: m?.auto !== false } : null; }, [m]);
   const timer = useMemo<Timer | null>(() => (t && num(t.start) ? { start: num(t.start), since: num(t.since), acc: num(t.acc), topic: str(t.topic) } : null), [t]);
   const pin = useMemo<Pin | null>(() => (p && str(p.hash) ? { salt: str(p.salt), hash: str(p.hash) } : null), [p]);
 
@@ -43,7 +45,7 @@ export function useStore(backend: Backend) {
     }
   }, []);
   const ready = !!(got.topics && got.prayers && got.sessions && got.settings);
-  return { backend, topics, notes, sessions, timer, pin, ready, problem: ready ? '' : problem, toast, setToast, save };
+  return { backend, topics, notes, sessions, timer, pin, music, ready, problem: ready ? '' : problem, toast, setToast, save };
 }
 export type Store = ReturnType<typeof useStore>;
 /** A row without its id, ready to be saved again. */

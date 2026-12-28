@@ -6,6 +6,8 @@ export type Note = { id: string; topic: string; text: string; date: string; at: 
 export type Session = { id: string; topic: string; date: string; start: number; sec: number };
 /** A running or paused stopwatch. `since` is 0 while paused; `acc` is the time already counted, in ms. */
 export type Timer = { start: number; since: number; acc: number; topic: string };
+/** A playlist to open for prayer time; `auto` opens it when the stopwatch starts. */
+export type Music = { url: string; auto: boolean };
 export type Pin = { salt: string; hash: string };
 
 /** Notes are stored under 'prayers', the name they were first saved with. */
