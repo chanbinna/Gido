@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { bioAvailable, bioEnable, bioForget, bioOn, bioUnlock, isApp } from '../lib/biometric';
+import { install, iosHint, useInstall } from '../lib/install';
 import { checkPin, makePin } from '../lib/pin';
 import type { Store } from '../useStore';
 import { Icon, Sheet } from './ui';
@@ -53,6 +54,7 @@ export function PinSheet({ store, close }: { store: Store; close: () => void }) 
 }
 
 export function SettingsSheet({ store, close, change, lock }: { store: Store; close: () => void; change: () => void; lock: () => void }) {
+  const installable = useInstall();
   const [can, setCan] = useState(false), [bio, setBio] = useState(bioOn), [note, setNote] = useState('');
   useEffect(() => { bioAvailable().then(setCan); }, []);
   const turn = async (on: boolean) => {
@@ -63,6 +65,7 @@ export function SettingsSheet({ store, close, change, lock }: { store: Store; cl
   return <Sheet title="설정" close={close}><div className="grp">
     <button className="ln" onClick={change}>PIN 바꾸기<span className="v">{store.pin ? '' : '지금은 0000'}</span></button>
     {(can || bio) && <label className="ln">지문이나 얼굴로 열기<input id="bio" className="sw" type="checkbox" role="switch" checked={bio} onChange={e => turn(e.target.checked)} /></label>}
+    {installable && <button id="install" className="ln" onClick={install}>앱으로 설치</button>}
     <button className="ln" onClick={lock}>지금 잠그기</button>
-    {store.backend.signOut && <button className="ln" onClick={store.backend.signOut}>로그아웃</button>}</div>{note && <p className="sum" role="status">{note}</p>}</Sheet>;
+    {store.backend.signOut && <button className="ln" onClick={store.backend.signOut}>로그아웃</button>}</div>{iosHint() && <p className="sum">Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르면 앱처럼 설치돼요.</p>}{note && <p className="sum" role="status">{note}</p>}</Sheet>;
 }

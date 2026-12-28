@@ -21,6 +21,10 @@ Vite + React + TypeScript + Supabase + Capacitor
 - `src/lib/stats.ts` 기간별 합계와 평균
 - `src/components/` 화면
 
+## 폰에 설치하기
+
+배포한 사이트를 안드로이드 크롬으로 열고 설정에서 '앱으로 설치'를 누릅니다. 아이폰은 Safari의 공유 메뉴에서 '홈 화면에 추가'를 누릅니다.
+
 ## 지문, 얼굴 인식
 
 설정에서 켜면 PIN 대신 쓸 수 있고, 기기마다 따로 켭니다. 웹사이트는 https 주소(또는 localhost)에서, 폰 앱은 시스템 지문 창으로 동작합니다. iOS 앱은 `ios/App/App/Info.plist`에 `NSFaceIDUsageDescription`(예: 기도 노트를 열 때 사용합니다)을 넣어야 합니다. Claude 아티팩트 안에서는 쓸 수 없습니다.

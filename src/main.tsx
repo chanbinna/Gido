@@ -4,6 +4,7 @@ import { Gate } from '#backend';
 import { App } from './App';
 import { hot } from './hot';
 import { Lock } from './components/Pin';
+import './lib/install';
 import './styles.css';
 import type { Backend } from './types';
 import { useStore } from './useStore';
